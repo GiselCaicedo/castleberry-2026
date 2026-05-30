@@ -173,9 +173,10 @@ BEGIN
     is_active = false, 
     updated_at = now()
   WHERE token = p_token AND is_active = true;
-  
-  GET DIAGNOSTICS token_found = FOUND;
-  
+
+  -- FOUND se lee por asignación directa, no con GET DIAGNOSTICS.
+  token_found := FOUND;
+
   -- Log the error reason if provided
   IF token_found AND p_error_reason IS NOT NULL THEN
     -- You could extend this to log to a separate error tracking table

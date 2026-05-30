@@ -47,15 +47,26 @@ const Dashboard = () => {
 
   const redeemPoints = async () => {
     if (!profile) return;
+
+    // Evitar saldos negativos.
+    if (redeemAmount <= 0 || redeemAmount > profile.current_month_points) {
+      toast({
+        variant: "destructive",
+        title: "Invalid redeem amount",
+        description: "You can only redeem between 1 and your current balance.",
+      });
+      return;
+    }
+
     setRedeeming(true);
     try {
-      const targetProfileId = leaderboard[0]?.id || profile.id;
+      // Canjear desde el perfil del usuario actual.
       const nextPoints = profile.current_month_points - redeemAmount;
 
       const { error } = await supabase
         .from("profiles")
         .update({ current_month_points: nextPoints, updated_at: new Date().toISOString() })
-        .eq("id", targetProfileId);
+        .eq("id", profile.id);
 
       if (error) throw error;
 
@@ -107,7 +118,14 @@ const Dashboard = () => {
                 onChange={(e) => setRedeemAmount(Number(e.target.value))}
               />
             </div>
-            <Button onClick={redeemPoints} disabled={redeeming}>
+            <Button
+              onClick={redeemPoints}
+              disabled={
+                redeeming ||
+                redeemAmount <= 0 ||
+                redeemAmount > (profile?.current_month_points ?? 0)
+              }
+            >
               <Gift className="h-4 w-4 mr-2" />
               {redeeming ? "Redeeming..." : "Redeem points"}
             </Button>

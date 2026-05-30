@@ -4,12 +4,12 @@
 -- Drop the overly permissive policy that exposes all columns
 DROP POLICY IF EXISTS "Allow public read access to basic profile info for rankings" ON public.profiles;
 
--- Create restrictive policy for public rankings that only exposes safe fields
-CREATE POLICY "Public access to safe profile fields for rankings" 
-ON public.profiles 
-FOR SELECT 
-USING (true)
-WITH CHECK (false);
+-- Create restrictive policy for public rankings that only exposes safe fields.
+-- WITH CHECK no aplica a políticas SELECT, así que aquí solo se usa USING.
+CREATE POLICY "Public access to safe profile fields for rankings"
+ON public.profiles
+FOR SELECT
+USING (true);
 
 -- Update the existing policy to be more restrictive - only allow specific safe columns
 -- We'll use a security definer function to control exactly what data is exposed
@@ -29,32 +29,32 @@ AS $$
 $$;
 
 -- 2. Add Missing RLS Policies for notification_events
-CREATE POLICY "Service role can manage notification events" 
-ON public.notification_events 
-FOR ALL 
+CREATE POLICY "Service role can manage notification events"
+ON public.notification_events
+FOR ALL
 USING (auth.role() = 'service_role'::text)
 WITH CHECK (auth.role() = 'service_role'::text);
 
-CREATE POLICY "Users can view their own notification events" 
-ON public.notification_events 
-FOR SELECT 
+CREATE POLICY "Users can view their own notification events"
+ON public.notification_events
+FOR SELECT
 USING (
   EXISTS (
-    SELECT 1 FROM public.profiles p 
-    WHERE p.id = auth.uid() 
+    SELECT 1 FROM public.profiles p
+    WHERE p.id = auth.uid()
     AND (payload->>'user_id')::uuid = p.id
   )
 );
 
--- 3. Add Missing RLS Policies for user_notifications  
-CREATE POLICY "Users can view their own notifications" 
-ON public.user_notifications 
-FOR SELECT 
+-- 3. Add Missing RLS Policies for user_notifications
+CREATE POLICY "Users can view their own notifications"
+ON public.user_notifications
+FOR SELECT
 USING (profile_id = auth.uid());
 
-CREATE POLICY "Service role can manage user notifications" 
-ON public.user_notifications 
-FOR ALL 
+CREATE POLICY "Service role can manage user notifications"
+ON public.user_notifications
+FOR ALL
 USING (auth.role() = 'service_role'::text)
 WITH CHECK (auth.role() = 'service_role'::text);
 

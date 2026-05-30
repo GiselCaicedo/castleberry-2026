@@ -16,6 +16,10 @@ dist-ssr
 SOLUTIONS.md
 *.local
 
+# Supabase CLI local state
+supabase/.branches
+supabase/.temp
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

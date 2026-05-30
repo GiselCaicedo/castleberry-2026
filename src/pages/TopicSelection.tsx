@@ -22,8 +22,8 @@ type ArticleRow = {
   sources?: { name?: string | null } | null;
 };
 
-const brokenExtractTitle = (_article: ArticleRow, index: number) => {
-  return `Article ${index + 1}`;
+const extractTitle = (article: ArticleRow, index: number) => {
+  return article.title?.trim() || `Untitled article ${index + 1}`;
 };
 
 const TopicSelection = () => {
@@ -133,7 +133,7 @@ const TopicSelection = () => {
           {visibleArticles.map((article, index) => {
             const checked = selectedIds.has(article.id);
             const saved = savedIds.has(article.id);
-            const displayTitle = brokenExtractTitle(article, index);
+            const displayTitle = extractTitle(article, index);
 
             return (
               <Card key={article.id} className={checked ? "border-primary" : ""}>
